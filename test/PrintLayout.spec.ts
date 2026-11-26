@@ -1,7 +1,8 @@
 import {Options, ORIENTATION, PrintLayout} from '../src/ol-print-layout-control'
 import Control from 'ol/control/Control';
 import {Map, View} from 'ol';
-import {fromLonLat, get as getProjection} from 'ol/proj';
+import {fromLonLat, get as getProjection, toLonLat} from 'ol/proj';
+import {getDistance} from 'ol/sphere';
 import Projection from 'ol/proj/Projection';
 import {Tile} from 'ol/layer';
 import {OSM} from 'ol/source';
@@ -81,6 +82,23 @@ describe('PrintLayout initialize with properties', () => {
         //assert
         expect(getter).to.deep.equals(customOptions);
     })
+});
+
+describe('getScaleDenominator', () => {
+    it('measures along the bottom edge', () => {
+        map.addControl(printLayoutInstanceWithDefaultOptions);
+        const printWidthInMM = 190;
+        vi.spyOn(printLayoutInstanceWithDefaultOptions, 'getPrintBoxSizeInMM').mockReturnValue({width: printWidthInMM, height: 277});
+        const printWidthInM = printWidthInMM / 1000;
+
+        // bbox mocked in beforeEach (EPSG:3857)
+        const [minx, miny, maxx] = (PrintLayout.prototype as any).computeBbox();
+        const lowerLeft = toLonLat([minx, miny]);
+        const lowerRight = toLonLat([maxx, miny]);
+
+        const scale = printLayoutInstanceWithDefaultOptions.getScaleDenominator();
+        expect(scale).toBeCloseTo(getDistance(lowerLeft, lowerRight) / printWidthInM, 6);
+    });
 });
 
 describe('normalizeBboxX', () => {

@@ -151,7 +151,8 @@ maxLon exceeds 180 (e.g. \[170, -10, 190, 10]).
 
 ### getScaleDenominator
 
-Computes the scale denominator for the printed map
+Computes the scale denominator for the printed map,
+measured along the bottom edge of the print area.
 
 ### getPrintBoxSizeInDots
 

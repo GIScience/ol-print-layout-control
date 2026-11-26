@@ -267,18 +267,18 @@ export class PrintLayout extends Control {
     }
 
     /**
-     * Computes the scale denominator for the printed map
+     * Computes the scale denominator for the printed map,
+     * measured along the bottom edge of the print area.
      * @public
      */
     getScaleDenominator() {
-        if (this.getBboxAsLonLat() == null) {
+        const bbox4326 = this.getBboxAsLonLat();
+        if (bbox4326 == null) {
             return null;
         }
-        const bbox4326 = this.getBboxAsLonLat();
-        const lowerLeft = bbox4326!.slice(0, 2);
-        const lowerRight = bbox4326!.slice(2, 4);
+        const [minLon, minLat, maxLon] = bbox4326;
         //haversine distance from lower left to lower right corner
-        const horizontalDistanceInMeter = getDistance(lowerLeft, lowerRight);
+        const horizontalDistanceInMeter = getDistance([minLon, minLat], [maxLon, minLat]);
         //width of box in MM
         const {width: widthInMM} = this.getPrintBoxSizeInMM();
         const widthInM = widthInMM / 1000;
