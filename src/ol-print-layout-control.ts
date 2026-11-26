@@ -7,6 +7,8 @@ import {Size} from 'ol/size';
 import {unByKey} from 'ol/Observable';
 import {EventsKey} from 'ol/events';
 import {ObjectEvent} from 'ol/Object';
+import {getWidth} from 'ol/extent';
+import Projection from 'ol/proj/Projection';
 
 // paper
 export enum ORIENTATION {
@@ -197,6 +199,14 @@ export class PrintLayout extends Control {
     }
 
     /**
+     * Bounding box of the print area in the view's projection: [minx, miny, maxx, maxy].
+     * minx always lies inside the world extent; when the print area crosses the antimeridian,
+     * maxx exceeds the world's right edge, so minx < maxx always holds. With the default
+     * EPSG:3857 view the values are metres, so maxx then exceeds 20037508.34 (not 180).
+     *
+     * The same value is available as the observable property `bbox`: listen to `change:bbox`
+     * and read `e.target.get('bbox')` (or `e.oldValue`); it follows the same convention.
+     * The property is read-only output; values set from outside are not normalized.
      * @public
      */
     getBbox() {
@@ -209,11 +219,34 @@ export class PrintLayout extends Control {
     }
 
     /**
+     * Bounding box of the print area in EPSG:4326: [minLon, minLat, maxLon, maxLat].
+     * minLon lies in [-180, 180); when the print area crosses the antimeridian,
+     * maxLon exceeds 180 (e.g. [170, -10, 190, 10]).
      * @public
      */
     getBboxAsLonLat() {
-        return (this.getBbox()) ? transformExtent(this.getBbox(), 'EPSG:3857', 'EPSG:4326') : null;
+        const bbox = this.getBbox();
+        return (bbox) ? transformExtent(bbox, this.getMap()!.getView().getProjection(), 'EPSG:4326') : null;
     }
+
+    /**
+     * Shifts an extent by whole world widths so that its left edge (minx) lies inside the
+     * projection's world extent. An extent crossing the antimeridian stays continuous, i.e. its
+     * right edge (maxx) exceeds the world's right edge (e.g. [170, -10, 190, 10] in EPSG:4326).
+     * Extents of non-wrapping projections are returned unchanged.
+     * @protected
+     */
+    protected normalizeBboxX(extent: number[], projection: Projection): number[] {
+        const worldExtent = projection.getExtent();
+        if (!projection.canWrapX() || !worldExtent) {
+            return extent.slice();
+        }
+        const worldWidth = getWidth(worldExtent);
+        const offset = Math.floor((extent[0] - worldExtent[0]) / worldWidth) * worldWidth;
+        return [extent[0] - offset, extent[1], extent[2] - offset, extent[3]];
+    }
+
+
 
     protected computeBbox() {
         // if not has map -> nothing we can do --> null
@@ -230,7 +263,7 @@ export class PrintLayout extends Control {
 
         const lowerLeft = this.getMap()!.getCoordinateFromPixel([rel_left, rel_bottom]);
         const upperRight = this.getMap()!.getCoordinateFromPixel([rel_right, rel_top]);
-        return [...lowerLeft, ...upperRight];
+        return this.normalizeBboxX([...lowerLeft, ...upperRight], this.getMap()!.getView().getProjection());
     }
 
     /**

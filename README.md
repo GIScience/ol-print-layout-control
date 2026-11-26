@@ -76,7 +76,7 @@ After `import` from the module it will be available as `new PrintLayout()`.
     *   [getPrintBoxSizeInDots](#getprintboxsizeindots)
         *   [Parameters](#parameters-4)
     *   [getPrintBoxSizeInMM](#getprintboxsizeinmm)
-*   [MarginProps](#marginprops)
+*   [MarginPropsInCM](#marginpropsincm)
     *   [Properties](#properties)
 *   [Margin](#margin)
     *   [Parameters](#parameters-5)
@@ -134,7 +134,20 @@ Returns **[Margin](#margin)**&#x20;
 
 ### getBbox
 
+Bounding box of the print area in the view's projection: \[minx, miny, maxx, maxy].
+minx always lies inside the world extent; when the print area crosses the antimeridian,
+maxx exceeds the world's right edge, so minx < maxx always holds. With the default
+EPSG:3857 view the values are metres, so maxx then exceeds 20037508.34 (not 180).
+
+The same value is available as the observable property `bbox`: listen to `change:bbox`
+and read `e.target.get('bbox')` (or `e.oldValue`); it follows the same convention.
+The property is read-only output; values set from outside are not normalized.
+
 ### getBboxAsLonLat
+
+Bounding box of the print area in EPSG:4326: \[minLon, minLat, maxLon, maxLat].
+minLon lies in \[-180, 180); when the print area crosses the antimeridian,
+maxLon exceeds 180 (e.g. \[170, -10, 190, 10]).
 
 ### getScaleDenominator
 
@@ -154,7 +167,7 @@ Returns **{width: [number](https://developer.mozilla.org/docs/Web/JavaScript/Ref
 
 ### getPrintBoxSizeInMM
 
-## MarginProps
+## MarginPropsInCM
 
 Type: {top: [number](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Number), bottom: [number](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Number), left: [number](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Number), right: [number](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Number)}
 
@@ -173,11 +186,11 @@ The Margin Class to set paper margins in cm.
 
 ### Parameters
 
-*   `marginProps` **Partial<[MarginProps](#marginprops)>**  (optional, default `{}`)
+*   `marginProps` **Partial<[MarginPropsInCM](#marginpropsincm)>**  (optional, default `{}`)
 
 ### getProperties
 
-Returns **[MarginProps](#marginprops)**&#x20;
+Returns **[MarginPropsInCM](#marginpropsincm)**&#x20;
 
 ### getTop
 

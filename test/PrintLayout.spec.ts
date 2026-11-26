@@ -1,7 +1,8 @@
 import {Options, ORIENTATION, PrintLayout} from '../src/ol-print-layout-control'
 import Control from 'ol/control/Control';
 import {Map, View} from 'ol';
-import {fromLonLat} from 'ol/proj';
+import {fromLonLat, get as getProjection} from 'ol/proj';
+import Projection from 'ol/proj/Projection';
 import {Tile} from 'ol/layer';
 import {OSM} from 'ol/source';
 import 'ol/ol.css';
@@ -80,4 +81,42 @@ describe('PrintLayout initialize with properties', () => {
         //assert
         expect(getter).to.deep.equals(customOptions);
     })
+});
+
+describe('normalizeBboxX', () => {
+    const prinLayoutControl = new PrintLayout();
+    const epsg4326 = getProjection('EPSG:4326')!;
+    const epsg3857 = getProjection('EPSG:3857')!;
+    const HALF_WORLD_3857 = 20037508.342789244;
+
+    it('leaves a bbox inside the world unchanged', () => {
+        expect((prinLayoutControl as any).normalizeBboxX([8, 49, 9, 50], epsg4326)).toEqual([8, 49, 9, 50]);
+    });
+
+    it('shifts a bbox located entirely in another world copy back into the world', () => {
+        expect((prinLayoutControl as any).normalizeBboxX([8 + 360, 49, 9 + 360, 50], epsg4326)).toEqual([8, 49, 9, 50]);
+        expect((prinLayoutControl as any).normalizeBboxX([8 - 720, 49, 9 - 720, 50], epsg4326)).toEqual([8, 49, 9, 50]);
+    });
+
+    it('keeps a bbox crossing 180° continuous (maxx > 180)', () => {
+        expect((prinLayoutControl as any).normalizeBboxX([170, -10, 190, 10], epsg4326)).toEqual([170, -10, 190, 10]);
+    });
+
+    it('moves a bbox crossing -180° so that minx lies inside the world', () => {
+        expect((prinLayoutControl as any).normalizeBboxX([-190, -10, -170, 10], epsg4326)).toEqual([170, -10, 190, 10]);
+    });
+
+    it('normalizes in EPSG:3857', () => {
+        const x = 1000;
+        const bbox = (prinLayoutControl as any).normalizeBboxX([x + 2 * HALF_WORLD_3857, 0, x + 2 * HALF_WORLD_3857 + 500, 100], epsg3857);
+        expect(bbox[0]).toBeCloseTo(x, 3);
+        expect(bbox[2]).toBeCloseTo(x + 500, 3);
+        expect(bbox[1]).toBe(0);
+        expect(bbox[3]).toBe(100);
+    });
+
+    it('leaves bboxes of non-wrapping projections unchanged', () => {
+        const local = new Projection({code: 'LOCAL', units: 'm', extent: [0, 0, 1000, 1000]});
+        expect((prinLayoutControl as any).normalizeBboxX([1500, 0, 1600, 100], local)).toEqual([1500, 0, 1600, 100]);
+    });
 });
