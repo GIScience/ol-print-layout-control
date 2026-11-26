@@ -60,6 +60,8 @@ export type Options = {
  * @param {Options} [{format: 'A4', orientation: 'portrait', margin: {top: 2, bottom: 2, left: 2, right: 2}}] opt_options
  */
 export class PrintLayout extends Control {
+
+    declare protected element: HTMLElement;
     private printArea: HTMLDivElement;
     private evtKeyMarginChange: EventsKey | undefined;
 
@@ -217,7 +219,7 @@ export class PrintLayout extends Control {
             return null;
         }
         const {left: p_left, top: p_top, right: p_right, bottom: p_bottom} = this.printArea.getBoundingClientRect();
-        const {x: ol_x, y: ol_y} = this.getMap()!.getViewport().getBoundingClientRect();
+        const {x: ol_x, y: ol_y} = this.getMap()!.getViewport()!.getBoundingClientRect();
 
         const rel_left = p_left - ol_x,
             rel_top = p_top - ol_y,

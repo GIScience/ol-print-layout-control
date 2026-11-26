@@ -24,7 +24,7 @@
     "test": "vitest",
     "coverage": "vitest run --coverage",
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && tsc -p tsconfig.json",
     "preversion": "npm run test -- --run",
     "version": "npm run build && npm run docs"
   },
@@ -45,13 +45,12 @@
   },
   "homepage": "https://github.com/GIScience/ol-print-layout-control#readme",
   "devDependencies": {
-    "@vitest/coverage-istanbul": "^3.2.4",
+    "@vitest/coverage-istanbul": "^5.1.2",
     "documentation": "^14.0.3",
-    "ol": "^10.6.1",
-    "rollup-plugin-typescript2": "^0.36.0",
-    "tslib": "^2.4.0",
-    "typescript": "^5.9.3",
-    "vite": "^7.1.7",
-    "vitest": "^3.2.4"
+    "happy-dom": "^21.0.4",
+    "ol": "^10.11.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.2"
   }
 }

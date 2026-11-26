@@ -5,6 +5,8 @@
 .idea/modules.xml
 .idea/*.iml
 
+/.idea/conventionalCommit.xml
+
 # sonarlint plugin
 .idea/sonarlint/
 
@@ -16,3 +18,4 @@
 
 # test results
 /coverage/
+

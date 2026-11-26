@@ -1,5 +1,5 @@
-// will be used by vite's rollup plugin to generate type files (*.d.ts) only
-// the actual transpilation will be done by vite
+// used by `tsc` (see npm "build" script) to generate type files (*.d.ts) only
+// the actual transpilation is done by vite
 {
   "compilerOptions": {
     /* Visit https://aka.ms/tsconfig to read more about this file */
@@ -11,9 +11,10 @@
 
     /* Modules */
     "module": "ES2020",
-    "moduleResolution": "Node",
+    "moduleResolution": "Bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
+    "noUncheckedSideEffectImports": false, // allow `import './*.css'` (handled by vite)
     "esModuleInterop": true,
 
     /* Emit */
@@ -21,6 +22,7 @@
     "emitDeclarationOnly": true,
     "declarationMap": false,
     "declarationDir": "./dist",
+    "rootDir": "./src",
     "noEmitOnError": false,
     "noEmit": false,
 

@@ -1,6 +1,5 @@
 import {defineConfig} from 'vite'
 import {resolve} from "path";
-import typescript from "rollup-plugin-typescript2";
 
 export default defineConfig(({command, mode, ssrBuild}) => {
     console.log(command, mode);
@@ -10,7 +9,10 @@ export default defineConfig(({command, mode, ssrBuild}) => {
             dir: 'test',
             coverage:{
                 provider: 'istanbul', // or 'v8'
-                reportsDirectory: '../coverage'
+                reportsDirectory: '../coverage',
+                // sources live outside vite root ('vite-dev'), so they must be allowed explicitly
+                allowExternal: true,
+                include: [resolve(import.meta.dirname, 'src/**')]
             }
         },
         root: 'vite-dev',
@@ -19,7 +21,7 @@ export default defineConfig(({command, mode, ssrBuild}) => {
             emptyOutDir: true,
             target: 'baseline-widely-available', //modules: support dynamic imports defined in ES2020 //vite v7 'baseline-widely-available'
             lib: {
-                entry: resolve(__dirname, 'src/ol-print-layout-control.ts'),
+                entry: resolve(import.meta.dirname, 'src/ol-print-layout-control.ts'),
                 name: 'ol-print-layout-control', // fileName: 'PrintLayout',
                 fileName: () => 'ol-print-layout-control.js',
                 cssFileName: 'ol-print-layout-control',
@@ -41,22 +43,6 @@ export default defineConfig(({command, mode, ssrBuild}) => {
         plugins:[]
     };
 
-    const buildTypescriptDeclarationFilePlugin = {
-        ...typescript({
-            tsconfig: "tsconfig.json",
-            clean: true,
-            abortOnError: true,
-            check: true
-        }),
-        enforce: 'pre',
-    }
-
-    if ( command === 'build') {
-        baseConfig.plugins.push(buildTypescriptDeclarationFilePlugin)
-        return baseConfig;
-    } else{
-        //serve development | test
-       return baseConfig;
-    }
+    return baseConfig;
 
 })
