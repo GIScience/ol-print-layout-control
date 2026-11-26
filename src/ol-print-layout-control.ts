@@ -21,6 +21,7 @@ export const PAPER_FORMAT = {
     A1: 'A1',
     A0: 'A0',
     LETTER: 'LETTER',
+    LEGAL: 'LEGAL',
     TABLOID: 'TABLOID',
     BROADSHEET: 'BROADSHEET'
 } as const;
@@ -34,6 +35,7 @@ const PAPER_SIZE: { [format: string]: { short: number, long: number } } = {
     A1: {short: 594, long: 841},
     A0: {short: 841, long: 1189},
     LETTER: {short: 8.5 * INCH2MM, long: 11 * INCH2MM},
+    LEGAL: {short: 8.5 * INCH2MM, long: 14 * INCH2MM},
     TABLOID: {short: 11 * INCH2MM, long: 17 * INCH2MM},
     BROADSHEET: {short: 17 * INCH2MM, long: 22 * INCH2MM}
 
@@ -49,7 +51,7 @@ const PrintLayoutProperty = {
 }
 
 export type Options = {
-    margin?: MarginProps;
+    margin?: MarginPropsInCM;
     format?: typeof PAPER_FORMAT[keyof typeof PAPER_FORMAT];
     orientation?: typeof ORIENTATION[keyof typeof ORIENTATION];
 }
@@ -289,14 +291,14 @@ export class PrintLayout extends Control {
     }
 
     //screenPixel
-    protected getPrintMarginsInPx(): MarginProps {
+    protected getPrintMarginsInPx(): MarginPropsInCM {
         const {width, height} = this.element.getBoundingClientRect();
         const {long} = PAPER_SIZE[this.getFormat()];
         const CM2PX_FACTOR = (this.getOrientation() === ORIENTATION.PORTRAIT) ? height / (long / 10) : width / (long / 10);
         let marginsPx = {top: 0, bottom: 0, left: 0, right: 0};
         let marginsCm = this.getMargin().getProperties();
 
-        let key: keyof MarginProps;
+        let key: keyof MarginPropsInCM;
         for (key in marginsCm) {
             marginsPx[key] = marginsCm[key] * CM2PX_FACTOR;
         }
@@ -391,14 +393,14 @@ export class PrintLayout extends Control {
 /**
  *
  */
-type MarginProps = { top: number, bottom: number, left: number, right: number };
+export type MarginPropsInCM = { top: number, bottom: number, left: number, right: number };
 
 /**
  * The Margin Class to set paper margins in cm.
  */
 export class Margin extends OlObject {
 
-    constructor(marginProps: Partial<MarginProps> = {}) {
+    constructor(marginProps: Partial<MarginPropsInCM> = {}) {
         super();
         const {top = 0, bottom = 0, left = 0, right = 0} = marginProps;
 
@@ -411,8 +413,8 @@ export class Margin extends OlObject {
     /**
      * @public
      */
-    getProperties(): MarginProps {
-        return <MarginProps>super.getProperties();
+    getProperties(): MarginPropsInCM {
+        return <MarginPropsInCM>super.getProperties();
     }
 
     /**
