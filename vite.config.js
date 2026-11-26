@@ -1,13 +1,13 @@
 import {defineConfig} from 'vite'
 import {resolve} from "path";
 
-export default defineConfig(({command, mode, ssrBuild}) => {
+export default defineConfig(({command, mode}) => {
     console.log(command, mode);
     let baseConfig = {
         test: {
             environment: 'happy-dom', // or 'jsdom', 'happy-dom', 'node',
             dir: 'test',
-            coverage:{
+            coverage: {
                 provider: 'istanbul', // or 'v8'
                 reportsDirectory: '../coverage',
                 // sources live outside vite root ('vite-dev'), so they must be allowed explicitly
@@ -40,7 +40,7 @@ export default defineConfig(({command, mode, ssrBuild}) => {
                 }
             }
         },
-        plugins:[]
+        plugins: []
     };
 
     return baseConfig;

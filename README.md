@@ -59,6 +59,7 @@ After `import` from the module it will be available as `new PrintLayout()`.
 
 ### Table of Contents
 
+*   [PrintLayoutObjectEvent](#printlayoutobjectevent)
 *   [PrintLayout](#printlayout)
     *   [Parameters](#parameters)
     *   [getOrientation](#getorientation)
@@ -76,6 +77,10 @@ After `import` from the module it will be available as `new PrintLayout()`.
     *   [getPrintBoxSizeInDots](#getprintboxsizeindots)
         *   [Parameters](#parameters-4)
     *   [getPrintBoxSizeInMM](#getprintboxsizeinmm)
+*   [PrintLayout#change:format](#printlayoutchangeformat)
+*   [PrintLayout#change:orientation](#printlayoutchangeorientation)
+*   [PrintLayout#change:margin](#printlayoutchangemargin)
+*   [PrintLayout#change:bbox](#printlayoutchangebbox)
 *   [MarginPropsInCM](#marginpropsincm)
     *   [Properties](#properties)
 *   [Margin](#margin)
@@ -93,6 +98,15 @@ After `import` from the module it will be available as `new PrintLayout()`.
     *   [getRight](#getright)
     *   [setRight](#setright)
         *   [Parameters](#parameters-9)
+
+## PrintLayoutObjectEvent
+
+Event of the PrintLayout property events (`change:format`, `change:orientation`,
+`change:margin`, `change:bbox`): an OpenLayers `ObjectEvent` whose `target` is the control.
+`key` is the property name, `oldValue` the previous value
+(`null` for `change:margin`, since the margin object itself is kept and mutated).
+
+Type: any
 
 ## PrintLayout
 
@@ -167,6 +181,31 @@ This is useful to determine the OGC-WMS params 'WIDTH' and 'HEIGHT'
 Returns **{width: [number](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Number), height: [number](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Number)}**&#x20;
 
 ### getPrintBoxSizeInMM
+
+## PrintLayout#change:format
+
+Fired when the paper format changes.
+
+Type: [PrintLayoutObjectEvent](#printlayoutobjectevent)
+
+## PrintLayout#change:orientation
+
+Fired when the paper orientation changes.
+
+Type: [PrintLayoutObjectEvent](#printlayoutobjectevent)
+
+## PrintLayout#change:margin
+
+Fired when the margin or one of its values (top, bottom, left, right) changes.
+
+Type: [PrintLayoutObjectEvent](#printlayoutobjectevent)
+
+## PrintLayout#change:bbox
+
+Fired when the print area's bounding box changes (pan, zoom, resize, format, orientation
+or margin change). The value follows the convention described at `getBbox()`.
+
+Type: [PrintLayoutObjectEvent](#printlayoutobjectevent)
 
 ## MarginPropsInCM
 

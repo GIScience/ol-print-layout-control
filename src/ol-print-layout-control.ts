@@ -9,6 +9,9 @@ import {EventsKey} from 'ol/events';
 import {ObjectEvent} from 'ol/Object';
 import {getWidth} from 'ol/extent';
 import Projection from 'ol/proj/Projection';
+import BaseEvent from 'ol/events/Event';
+import {CombinedOnSignature, EventTypes, OnSignature} from 'ol/Observable';
+import {Types as ObjectEventTypes} from 'ol/ObjectEventType';
 
 // paper
 export enum ORIENTATION {
@@ -58,12 +61,58 @@ export type Options = {
     orientation?: typeof ORIENTATION[keyof typeof ORIENTATION];
 }
 
+export type PrintLayoutObjectEventTypes = ObjectEventTypes
+    | 'change:format' | 'change:orientation' | 'change:margin' | 'change:bbox';
+
+/**
+ * Event of the PrintLayout property events (`change:format`, `change:orientation`,
+ * `change:margin`, `change:bbox`): an OpenLayers `ObjectEvent` whose `target` is the control.
+ * `key` is the property name, `oldValue` the previous value
+ * (`null` for `change:margin`, since the margin object itself is kept and mutated).
+ */
+export type PrintLayoutObjectEvent = ObjectEvent & { target: PrintLayout };
+
+export type PrintLayoutOnSignature<Return> =
+    OnSignature<EventTypes, BaseEvent, Return> &
+    OnSignature<PrintLayoutObjectEventTypes, PrintLayoutObjectEvent, Return> &
+    CombinedOnSignature<EventTypes | PrintLayoutObjectEventTypes, Return>;
+
 /**
  * The print-layout-control.
  * Add an instance of this to your OpenLayers Map.
  * @param {Options} [{format: 'A4', orientation: 'portrait', margin: {top: 2, bottom: 2, left: 2, right: 2}}] opt_options
  */
 export class PrintLayout extends Control {
+
+    // type-only re-declarations (no emitted fields) to type the property events
+    declare on: PrintLayoutOnSignature<EventsKey>;
+    declare once: PrintLayoutOnSignature<EventsKey>;
+    declare un: PrintLayoutOnSignature<void>;
+
+    /**
+     * Fired when the paper format changes.
+     * @event PrintLayout#change:format
+     * @type {PrintLayoutObjectEvent}
+     */
+
+    /**
+     * Fired when the paper orientation changes.
+     * @event PrintLayout#change:orientation
+     * @type {PrintLayoutObjectEvent}
+     */
+
+    /**
+     * Fired when the margin or one of its values (top, bottom, left, right) changes.
+     * @event PrintLayout#change:margin
+     * @type {PrintLayoutObjectEvent}
+     */
+
+    /**
+     * Fired when the print area's bounding box changes (pan, zoom, resize, format, orientation
+     * or margin change). The value follows the convention described at `getBbox()`.
+     * @event PrintLayout#change:bbox
+     * @type {PrintLayoutObjectEvent}
+     */
 
     declare protected element: HTMLElement;
     private printArea: HTMLDivElement;

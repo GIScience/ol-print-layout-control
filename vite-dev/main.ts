@@ -62,7 +62,6 @@ bindFormEvent('format', 'change', (event) => {
     const target = <FormatHTMLSelectElement>event.target;
     printLayoutControl.setFormat(target.value);
 });
-// @ts-ignore
 printLayoutControl.on('change:format', (event) => {
     setFormValue('format', event.target.getFormat());
 });
@@ -74,8 +73,7 @@ bindFormEvent('orientation', 'change', (event) => {
     const target = <OrientationHTMLSelectElement>event.target;
     printLayoutControl.setOrientation(target.value);
 })
-// @ts-ignore
-printLayoutControl.on('change:orientation', (event) => {
+printLayoutControl.on('change:orientation', () => {
     setFormValue('orientation', printLayoutControl.getOrientation());
 });
 
@@ -105,7 +103,6 @@ bindFormEvent('marginRight', 'change', (event) => {
 });
 
 
-// @ts-ignore
 printLayoutControl.on('change:margin', (event) => {
     const prtLytCtrl = event.target;
     setFormValue('marginTop', prtLytCtrl.getMargin().getTop());
